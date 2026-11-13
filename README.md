@@ -1,66 +1,106 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Лабораторная работа №3. Laravel 12 + Laravel Mix
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Здесь лежат только **файлы, которые нужно добавить в свежий проект Laravel**.
+Структура папок совпадает со структурой проекта: копируй с заменой поверх проекта.
 
-## About Laravel
+## 1. Установка инструментов (Windows, PowerShell)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```powershell
+winget install OpenJS.NodeJS.LTS      # Node.js (если ещё нет)
+winget install Git.Git                # Git
+winget install Composer.Composer      # Composer
+```
+PHP 8.3 у тебя уже установлен (PHP.PHP.8.3). После установки **закрой и заново открой терминал** (или VS Code).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Включение расширений PHP (обязательно!)
+PHP из winget идёт без `php.ini`, а Laravel нужны расширения. Выполни один раз:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```powershell
+$phpExe = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter php.exe | Select-Object -First 1).FullName
+$phpDir = Split-Path $phpExe
+Copy-Item "$phpDir\php.ini-development" "$phpDir\php.ini" -Force
+(Get-Content "$phpDir\php.ini") `
+  -replace '^;\s*extension_dir = "ext"', ('extension_dir = "' + $phpDir + '\ext"') `
+  -replace '^;extension=(curl|fileinfo|gd|mbstring|openssl|pdo_sqlite|sqlite3|zip)\s*$', 'extension=$1' |
+  Set-Content "$phpDir\php.ini" -Encoding ascii
+php -m
+```
+В списке `php -m` должны быть: curl, fileinfo, gd, mbstring, openssl, pdo_sqlite, sqlite3, zip.
 
-## Learning Laravel
+## 2. Создание проекта
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```powershell
+cd C:\Users\ivfed
+composer create-project laravel/laravel:^12.0 turtles
+cd turtles
+git init
+git add .
+git commit -m "Laravel 12 init"
+php artisan serve        # открой http://127.0.0.1:8000 — должна быть страница Laravel; остановить: Ctrl+C
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## 3. Переход с Vite на Laravel Mix
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```powershell
+Remove-Item vite.config.js, resources\css\app.css, resources\js\bootstrap.js -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force node_modules, package-lock.json -ErrorAction SilentlyContinue
+```
+Скопируй из архива в проект **с заменой**: `package.json`, `webpack.mix.js`, папки `app`, `database`, `public`, `resources`, `routes`.
+Затем:
 
-## Laravel Sponsors
+```powershell
+npm install
+composer require intervention/image
+php artisan storage:link
+php artisan migrate
+php artisan db:seed
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 4. Сборка и запуск
 
-### Premium Partners
+```powershell
+npm run dev      # одна сборка в public/js и public/css
+npm run watch    # пересборка при изменении исходников (оставь окно открытым)
+npm run prod     # минифицированная сборка
+php artisan serve   # во втором терминале
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## 5. Проверка через tinker
 
-## Contributing
+```powershell
+php artisan tinker
+```
+```php
+$t = App\Models\Turtle::create([
+  'title' => '  тестовая черепаха ',
+  'latin_name' => 'TESTUS   TURTLUS',
+  'type' => 'Скрытошейная',
+  'short_description' => 'Кратко',
+  'full_description' => 'Полное описание',
+  'discovered_at' => '17.05.2024',
+]);
+$t->title;          // "Тестовая черепаха"  (мутатор)
+$t->latin_name;     // "Testus turtlus"     (мутатор)
+$t->discovered_at;  // Carbon, 2024-05-17   (мутатор + cast)
+$t->delete();       // soft delete
+App\Models\Turtle::onlyTrashed()->count();
+exit
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 6. Git
 
-## Code of Conduct
+```powershell
+git add .
+git commit -m "Lab 3: turtles CRUD"
+git remote add origin <ссылка на твой репозиторий>
+git push -u origin main    # или master
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Если что-то не работает
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- `could not find driver` — не включён `pdo_sqlite` в php.ini.
+- `Class "Intervention\Image\Drivers\Gd\Driver" not found` — не выполнен `composer require intervention/image`.
+- Картинки не показываются — не выполнен `php artisan storage:link`.
+- Сидер не скачал картинки (сообщение-предупреждение) — нет интернета или Wikimedia отдал ошибку; загрузи картинки через «Редактировать».
+- Ошибка Mix про `sass`/`sass-loader` — выполни `npm install` ещё раз; версии закреплены в package.json.
+- Предупреждения Sass про `@import` и `legacy-js-api` — безвредны.
