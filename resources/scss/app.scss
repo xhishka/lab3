@@ -1,0 +1,98 @@
+$color-bg-page:    #f0f4f8;
+$color-header-bg:  #1e293b;
+$color-text-main:  #334155;
+$color-text-light: #ffffff;
+$color-accent:     #2563eb;
+$color-card-base:  #e0f2fe;
+
+$primary: #2563eb;
+$body-bg: $color-bg-page;
+$body-color: $color-text-main;
+$font-family-sans-serif: Arial, sans-serif;
+
+// Расширенный уровень: добавляем брейкпоинт xxxl (1600px)
+$grid-breakpoints: (
+  xs: 0,
+  sm: 500px,
+  md: 768px,
+  lg: 1000px,
+  xl: 1200px,
+  xxl: 1400px,
+  xxxl: 1600px
+);
+
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1140px,
+  xxl: 1320px,
+  xxxl: 1560px
+);
+
+// ==========================================
+// 2. Bootstrap SASS
+// ==========================================
+@import "~bootstrap/scss/bootstrap";
+
+// ==========================================
+// 3. FontAwesome
+// ==========================================
+@import "~@fortawesome/fontawesome-free/css/all.min.css";
+
+// ==========================================
+// 4. Свои стили
+// ==========================================
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main { flex: 1; }
+
+.navbar-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+@for $i from 1 through 5 {
+  .card-color-#{$i} {
+    background-color: darken($color-card-base, ($i - 1) * 6%);
+    border-left: 6px solid darken($color-accent, ($i - 1) * 4%);
+  }
+}
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.card-img-custom {
+  height: 200px;
+  object-fit: cover;
+  width: 100%;
+}
+
+// Анимация FontAwesome (расширенный уровень)
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spinner-icon {
+  animation: spin 1.2s linear infinite;
+  display: inline-block;
+}
+
+// Слова с подсказкой
+.term {
+  border-bottom: 2px dotted $color-accent;
+  cursor: help;
+}
