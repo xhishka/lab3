@@ -23,7 +23,8 @@ class Turtle extends Model
         'size',
         'habitat',
         'diet',
-        'lifespan',
+        'lifespan_min',
+        'lifespan_max',
         'discovered_at',
         'image_path',
     ];
@@ -33,6 +34,9 @@ class Turtle extends Model
     {
         return [
             'discovered_at' => 'date',
+            'size' => 'integer',
+            'lifespan_min' => 'integer',
+            'lifespan_max' => 'integer',
         ];
     }
 
@@ -62,7 +66,22 @@ class Turtle extends Model
         );
     }
 
-    // ---------- Аксессор ----------
+    // ---------- Аксессоры ----------
+
+    /** Продолжительность жизни одной строкой: «30–40 лет» */
+    protected function lifespanLabel(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->lifespan_min && ! $this->lifespan_max) {
+                return null;
+            }
+            if ($this->lifespan_min === $this->lifespan_max) {
+                return $this->lifespan_max . ' лет';
+            }
+
+            return $this->lifespan_min . '–' . $this->lifespan_max . ' лет';
+        });
+    }
 
     /** Ссылка на картинку (или заглушка, если картинки нет) */
     protected function imageUrl(): Attribute

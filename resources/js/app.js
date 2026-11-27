@@ -4,6 +4,21 @@ import '../scss/app.scss';
 
 window.$ = window.jQuery = $;
 
+// ============ Фильтр ввода в полях формы ============
+// data-filter="digits"  — только цифры (размер, продолжительность жизни)
+// data-filter="letters" — без цифр (название, латинское название, ареал, питание)
+const inputFilters = {
+  digits: /\D/g,
+  letters: /[^\p{L}\s\-,.:;()'’]/gu,
+};
+
+$(document).on('input', '[data-filter]', function () {
+  const re = inputFilters[this.dataset.filter];
+  if (!re) return;
+  const cleaned = this.value.replace(re, '');
+  if (cleaned !== this.value) this.value = cleaned;
+});
+
 // ============ Слова с подсказками ============
 // Ключ — начало слова (подходят любые окончания), значение — текст подсказки.
 const terms = {

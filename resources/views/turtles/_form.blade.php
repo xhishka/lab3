@@ -1,14 +1,13 @@
 {{-- Общая форма для создания и редактирования. Ожидает переменную $turtle. --}}
 @php
   $isEdit = $turtle->exists;
+  // Текстовые поля, в которых нельзя писать цифры.
   // имя поля => [подпись, maxlength, обязательное]
   $textFields = [
     'title'      => ['Название', 100, true],
     'latin_name' => ['Латинское название', 150, true],
-    'size'       => ['Размер', 255, false],
     'habitat'    => ['Ареал', 255, false],
     'diet'       => ['Питание', 255, false],
-    'lifespan'   => ['Продолжительность жизни', 255, false],
   ];
 @endphp
 
@@ -28,11 +27,38 @@
           {{ $label }}@if($required) <span class="text-danger">*</span>@endif
         </label>
         <input type="text" id="{{ $name }}" name="{{ $name }}" maxlength="{{ $max }}"
+               data-filter="letters" pattern="\D+" title="Цифры вводить нельзя"
                value="{{ old($name, $turtle->$name) }}" @required($required)
                class="form-control @error($name) is-invalid @enderror">
-        <div class="invalid-feedback">{{ $errors->first($name) ?: 'Заполните поле.' }}</div>
+        <div class="invalid-feedback">{{ $errors->first($name) ?: 'Заполните поле без цифр.' }}</div>
       </div>
     @endforeach
+
+    <div class="col-md-6">
+      <label for="size" class="form-label">Размер панциря, см</label>
+      <input type="text" inputmode="numeric" id="size" name="size" maxlength="4"
+             data-filter="digits" pattern="\d+" title="Только цифры"
+             value="{{ old('size', $turtle->size) }}"
+             class="form-control @error('size') is-invalid @enderror">
+      <div class="invalid-feedback">{{ $errors->first('size') ?: 'Введите число (только цифры).' }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <label for="lifespan_min" class="form-label">Продолжительность жизни, лет</label>
+      <div class="input-group has-validation">
+        <span class="input-group-text">от</span>
+        <input type="text" inputmode="numeric" id="lifespan_min" name="lifespan_min" maxlength="3"
+               data-filter="digits" pattern="\d+" title="Только цифры"
+               value="{{ old('lifespan_min', $turtle->lifespan_min) }}"
+               class="form-control @if($errors->has('lifespan_min') || $errors->has('lifespan_max')) is-invalid @endif">
+        <span class="input-group-text">до</span>
+        <input type="text" inputmode="numeric" id="lifespan_max" name="lifespan_max" maxlength="3"
+               data-filter="digits" pattern="\d+" title="Только цифры"
+               value="{{ old('lifespan_max', $turtle->lifespan_max) }}"
+               class="form-control @if($errors->has('lifespan_max') || $errors->has('lifespan_min')) is-invalid @endif">
+        <div class="invalid-feedback">{{ $errors->first('lifespan_min') ?: ($errors->first('lifespan_max') ?: 'Введите числа (только цифры).') }}</div>
+      </div>
+    </div>
 
     <div class="col-md-6">
       <label for="type" class="form-label">Тип <span class="text-danger">*</span></label>
@@ -55,17 +81,19 @@
 
     <div class="col-12">
       <label for="short_description" class="form-label">Краткое описание <span class="text-danger">*</span></label>
-      <input type="text" id="short_description" name="short_description" maxlength="255" required
+      <input type="text" id="short_description" name="short_description" maxlength="255" minlength="50" required
              value="{{ old('short_description', $turtle->short_description) }}"
              class="form-control @error('short_description') is-invalid @enderror">
-      <div class="invalid-feedback">{{ $errors->first('short_description') ?: 'Заполните поле.' }}</div>
+      <div class="invalid-feedback">{{ $errors->first('short_description') ?: 'Введите не менее 50 символов.' }}</div>
+      <div class="form-text">Не менее 50 символов.</div>
     </div>
 
     <div class="col-12">
       <label for="full_description" class="form-label">Полное описание <span class="text-danger">*</span></label>
-      <textarea id="full_description" name="full_description" rows="5" maxlength="5000" required
+      <textarea id="full_description" name="full_description" rows="5" minlength="150" maxlength="5000" required
                 class="form-control @error('full_description') is-invalid @enderror">{{ old('full_description', $turtle->full_description) }}</textarea>
-      <div class="invalid-feedback">{{ $errors->first('full_description') ?: 'Заполните поле.' }}</div>
+      <div class="invalid-feedback">{{ $errors->first('full_description') ?: 'Введите не менее 150 символов.' }}</div>
+      <div class="form-text">Не менее 150 символов.</div>
     </div>
 
     <div class="col-12">

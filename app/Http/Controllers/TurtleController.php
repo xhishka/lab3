@@ -103,18 +103,22 @@ class TurtleController extends Controller
 
     // ---------- Validation Rules ----------
 
+    /** Только буквы и знаки препинания, без цифр */
+    private const NO_DIGITS = 'regex:/^[\pL\s\-,.:;()\'’]+$/u';
+
     private function rules(): array
     {
         return [
-            'title'             => ['required', 'string', 'max:100'],
-            'latin_name'        => ['required', 'string', 'max:150'],
+            'title'             => ['required', 'string', 'max:100', self::NO_DIGITS],
+            'latin_name'        => ['required', 'string', 'max:150', self::NO_DIGITS],
             'type'              => ['required', Rule::in(Turtle::TYPES)],
-            'short_description' => ['required', 'string', 'max:255'],
-            'full_description'  => ['required', 'string', 'max:5000'],
-            'size'              => ['nullable', 'string', 'max:255'],
-            'habitat'           => ['nullable', 'string', 'max:255'],
-            'diet'              => ['nullable', 'string', 'max:255'],
-            'lifespan'          => ['nullable', 'string', 'max:255'],
+            'short_description' => ['required', 'string', 'min:50', 'max:255'],
+            'full_description'  => ['required', 'string', 'min:150', 'max:5000'],
+            'size'              => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'habitat'           => ['nullable', 'string', 'max:255', self::NO_DIGITS],
+            'diet'              => ['nullable', 'string', 'max:255', self::NO_DIGITS],
+            'lifespan_min'      => ['nullable', 'integer', 'min:1', 'max:500', 'required_with:lifespan_max'],
+            'lifespan_max'      => ['nullable', 'integer', 'min:1', 'max:500', 'required_with:lifespan_min', 'gte:lifespan_min'],
             'discovered_at'     => ['nullable', 'date', 'before_or_equal:today'],
             'image'             => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
@@ -124,7 +128,12 @@ class TurtleController extends Controller
     {
         return [
             'required'        => 'Поле «:attribute» обязательно для заполнения.',
-            'max'             => 'Поле «:attribute» не должно быть длиннее :max символов.',
+            'required_with'   => 'Заполните оба значения: «от» и «до».',
+            'max'             => 'Поле «:attribute» слишком длинное или большое (максимум :max).',
+            'min'             => 'Значение поля «:attribute» должно быть не меньше :min.',
+            'integer'         => 'Поле «:attribute» должно содержать только цифры.',
+            'regex'           => 'Поле «:attribute» не должно содержать цифр и посторонних символов.',
+            'gte'             => 'Значение «до» не может быть меньше значения «от».',
             'in'              => 'Выбрано недопустимое значение.',
             'date'            => 'Введите корректную дату.',
             'before_or_equal' => 'Дата не может быть в будущем.',
@@ -132,6 +141,8 @@ class TurtleController extends Controller
             'mimes'           => 'Допустимые форматы: JPG, PNG, WebP.',
             'image.max'       => 'Размер файла не должен превышать 5 МБ.',
             'image.uploaded'  => 'Не удалось загрузить файл (возможно, он слишком большой).',
+            'short_description.min' => 'Краткое описание должно содержать не менее :min символов.',
+            'full_description.min'  => 'Полное описание должно содержать не менее :min символов.',
         ];
     }
 
@@ -143,10 +154,11 @@ class TurtleController extends Controller
             'type'              => 'Тип',
             'short_description' => 'Краткое описание',
             'full_description'  => 'Полное описание',
-            'size'              => 'Размер',
+            'size'              => 'Размер панциря',
             'habitat'           => 'Ареал',
             'diet'              => 'Питание',
-            'lifespan'          => 'Продолжительность жизни',
+            'lifespan_min'      => 'Продолжительность жизни (от)',
+            'lifespan_max'      => 'Продолжительность жизни (до)',
             'discovered_at'     => 'Дата описания',
             'image'             => 'Изображение',
         ];

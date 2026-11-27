@@ -15,10 +15,11 @@ return new class extends Migration
             $table->string('type');
             $table->string('short_description');
             $table->text('full_description');
-            $table->string('size')->nullable();
+            $table->unsignedSmallInteger('size')->nullable();          // длина панциря, см
             $table->string('habitat')->nullable();
             $table->string('diet')->nullable();
-            $table->string('lifespan')->nullable();
+            $table->unsignedSmallInteger('lifespan_min')->nullable();   // лет, от
+            $table->unsignedSmallInteger('lifespan_max')->nullable();   // лет, до
             $table->date('discovered_at')->nullable();
             $table->string('image_path')->nullable();
             $table->timestamps();

@@ -7,10 +7,10 @@
 
 <ul class="list-group">
   <li class="list-group-item"><strong>Тип:</strong> {{ $turtle->type }}</li>
-  <li class="list-group-item"><strong>Размер:</strong> {{ $turtle->size ?? '—' }}</li>
+  <li class="list-group-item"><strong>Размер панциря:</strong> {{ $turtle->size ? $turtle->size . ' см' : '—' }}</li>
   <li class="list-group-item"><strong>Ареал:</strong> {{ $turtle->habitat ?? '—' }}</li>
   <li class="list-group-item"><strong>Питание:</strong> {{ $turtle->diet ?? '—' }}</li>
-  <li class="list-group-item"><strong>Продолжительность жизни:</strong> {{ $turtle->lifespan ?? '—' }}</li>
+  <li class="list-group-item"><strong>Продолжительность жизни:</strong> {{ $turtle->lifespan_label ?? '—' }}</li>
   <li class="list-group-item">
     <strong>Дата описания:</strong> {{ $turtle->discovered_at?->format('d.m.Y') ?? '—' }}
   </li>
